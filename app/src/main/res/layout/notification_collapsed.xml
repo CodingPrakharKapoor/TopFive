@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Custom big-content view for the pinned notification.
+    Fixed high-contrast palette: white text on a dark navy background, so it is readable on
+    every device in both light and dark system themes. (Previous version relied on inherited
+    muted "secondary" grey text, which was grey-on-grey and unreadable.)
     RemoteViews only supports a limited widget set; we use LinearLayout + CheckBox + TextView.
     Each row's checkbox gets a unique PendingIntent (see RemoteViewsBuilder).
-    A small "+ Add task" hint at the bottom reminds the user they can type a reply.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="12dp"
+    android:background="#0D1B2A">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Top 5 Tasks"
         android:textStyle="bold"
-        android:textSize="14sp"
-        android:layout_marginBottom="6dp" />
+        android:textSize="15sp"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="8dp" />
 
     <!-- Row 0 -->
     <LinearLayout
@@ -26,8 +30,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <TextView
             android:id="@+id/priority_0"
@@ -35,20 +39,23 @@
             android:layout_height="wrap_content"
             android:text="#1"
             android:textStyle="bold"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
+            android:textSize="13sp"
+            android:textColor="#FFB400"
+            android:layout_marginEnd="8dp" />
 
         <CheckBox
             android:id="@+id/checkbox_0"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:buttonTint="#FFFFFF" />
 
         <TextView
             android:id="@+id/title_0"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
@@ -59,8 +66,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <TextView
             android:id="@+id/priority_1"
@@ -68,20 +75,23 @@
             android:layout_height="wrap_content"
             android:text="#2"
             android:textStyle="bold"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
+            android:textSize="13sp"
+            android:textColor="#FFB400"
+            android:layout_marginEnd="8dp" />
 
         <CheckBox
             android:id="@+id/checkbox_1"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:buttonTint="#FFFFFF" />
 
         <TextView
             android:id="@+id/title_1"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
@@ -92,8 +102,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <TextView
             android:id="@+id/priority_2"
@@ -101,20 +111,23 @@
             android:layout_height="wrap_content"
             android:text="#3"
             android:textStyle="bold"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
+            android:textSize="13sp"
+            android:textColor="#FFB400"
+            android:layout_marginEnd="8dp" />
 
         <CheckBox
             android:id="@+id/checkbox_2"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:buttonTint="#FFFFFF" />
 
         <TextView
             android:id="@+id/title_2"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
@@ -125,8 +138,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <TextView
             android:id="@+id/priority_3"
@@ -134,20 +147,23 @@
             android:layout_height="wrap_content"
             android:text="#4"
             android:textStyle="bold"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
+            android:textSize="13sp"
+            android:textColor="#FFB400"
+            android:layout_marginEnd="8dp" />
 
         <CheckBox
             android:id="@+id/checkbox_3"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:buttonTint="#FFFFFF" />
 
         <TextView
             android:id="@+id/title_3"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
@@ -158,8 +174,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <TextView
             android:id="@+id/priority_4"
@@ -167,30 +183,33 @@
             android:layout_height="wrap_content"
             android:text="#5"
             android:textStyle="bold"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
+            android:textSize="13sp"
+            android:textColor="#FFB400"
+            android:layout_marginEnd="8dp" />
 
         <CheckBox
             android:id="@+id/checkbox_4"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:buttonTint="#FFFFFF" />
 
         <TextView
             android:id="@+id/title_4"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:text="Tap \u0022Add task\u0022 below to add a task without opening the app."
-        android:textSize="11sp"
-        android:textColor="?android:textColorSecondary"
+        android:textSize="12sp"
+        android:textColor="#9FB3C8"
         android:textStyle="italic" />
 
 </LinearLayout>

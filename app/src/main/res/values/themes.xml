@@ -9,5 +9,9 @@
         <item name="colorOnSecondary">#000000</item>
         <item name="android:statusBarColor">@color/brand_primary_dark</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- Make the app inset itself below the status bar so the toolbar title is never
+             clipped by the clock/battery icons at the top of the screen. -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>
+
