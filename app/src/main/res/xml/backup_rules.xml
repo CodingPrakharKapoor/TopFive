@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Room database: include so tasks survive backup/restore -->
+    <include domain="database" path="topfive.db" />
+    <include domain="database" path="topfive.db-journal" />
+    <include domain="database" path="topfive.db-wal" />
+    <include domain="database" path="topfive.db-shm" />
+    <!-- Shared prefs (if any are added later) -->
+    <include domain="sharedpref" path="." />
+</full-backup-content>

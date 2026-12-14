@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#1F6FEB</color>
+    <color name="brand_primary_dark">#1554B8</color>
+    <color name="brand_accent">#FFB400</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="surface_dark">#1B1B1F</color>
+    <color name="on_surface_light">#1B1B1F</color>
+    <color name="on_surface_dark">#E6E1E5</color>
+    <color name="completed_tint">#4CAF50</color>
+</resources>
