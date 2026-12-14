@@ -3,12 +3,13 @@
     Custom big-content view for the pinned notification.
     RemoteViews only supports a limited widget set; we use LinearLayout + CheckBox + TextView.
     Each row's checkbox gets a unique PendingIntent (see RemoteViewsBuilder).
+    A small "+ Add task" hint at the bottom reminds the user they can type a reply.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="10dp">
 
     <TextView
         android:layout_width="wrap_content"
@@ -16,7 +17,7 @@
         android:text="Top 5 Tasks"
         android:textStyle="bold"
         android:textSize="14sp"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginBottom="6dp" />
 
     <!-- Row 0 -->
     <LinearLayout
@@ -182,5 +183,14 @@
             android:textSize="14sp"
             android:layout_marginStart="4dp" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Tap \u0022Add task\u0022 below to add a task without opening the app."
+        android:textSize="11sp"
+        android:textColor="?android:textColorSecondary"
+        android:textStyle="italic" />
 
 </LinearLayout>

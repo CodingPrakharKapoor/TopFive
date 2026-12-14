@@ -8,14 +8,18 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface">
+        android:background="?attr/colorPrimary"
+        app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/app_name"
-            app:titleTextColor="?attr/colorOnSurface" />
+            app:titleTextColor="?attr/colorOnPrimary"
+            app:subtitle="Drag to reorder \u2022 Tap checkbox to complete"
+            app:subtitleTextColor="?attr/colorOnPrimary"
+            app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelSmall" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -27,67 +31,81 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="96dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pending"
+                android:text="PENDING"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorPrimary"
                 android:textStyle="bold"
-                android:textSize="16sp"
-                android:layout_marginBottom="4dp" />
+                android:letterSpacing="0.08"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="6dp" />
 
             <TextView
                 android:id="@+id/emptyPending"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No pending tasks. Tap + to add one."
-                android:padding="16dp"
+                android:text="No pending tasks.\nTap + to add one."
+                android:padding="32dp"
                 android:gravity="center"
                 android:textColor="?android:textColorSecondary"
+                android:lineSpacingExtra="2dp"
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/pendingList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                android:nestedScrollingEnabled="false"
+                android:clipToPadding="false" />
 
             <LinearLayout
                 android:id="@+id/completedSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="20dp"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginBottom="6dp">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
-                        android:text="Completed"
+                        android:text="COMPLETED"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="@color/completed_tint"
                         android:textStyle="bold"
-                        android:textSize="16sp" />
+                        android:letterSpacing="0.08" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clearCompletedBtn"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Remove all" />
+                        android:text="Remove all"
+                        android:textColor="?attr/colorError" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/completedList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
+                    android:nestedScrollingEnabled="false"
+                    android:clipToPadding="false" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -97,7 +115,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
+        android:layout_margin="20dp"
         android:contentDescription="Add task"
         app:srcCompat="@android:drawable/ic_input_add"
         app:tint="?attr/colorOnPrimary" />

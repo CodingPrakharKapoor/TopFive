@@ -6,9 +6,10 @@
     android:padding="20dp">
 
     <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Task heading (shown in notification)">
+        android:hint="Task heading">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/titleInput"
@@ -19,10 +20,11 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Brief / description (shown in app only)">
+        android:hint="Brief / description (optional)">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/bodyInput"
@@ -33,11 +35,15 @@
             android:minLines="2" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Kept for view-binding compatibility; the dialog hides this at runtime. -->
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/priorityInputLayout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Priority (1 = highest)">
+        android:hint="Priority (1 = highest)"
+        android:visibility="gone">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/priorityInput"

@@ -6,6 +6,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 
 @Dao
@@ -44,6 +45,10 @@ interface TaskDao {
     )
     suspend fun topFivePendingSnapshot(): List<Task>
 
+    /** Next available priority for a newly-added pending task (max + 1, or 1 if table empty). */
+    @Query("SELECT IFNULL(MAX(priority), 0) + 1 FROM tasks WHERE completed = 0")
+    suspend fun nextPriority(): Int
+
     /* ---------- Completed tasks ---------- */
 
     @Query("SELECT * FROM tasks WHERE completed = 1 ORDER BY completedAt DESC")
@@ -56,6 +61,12 @@ interface TaskDao {
 
     @Update
     suspend fun update(task: Task)
+
+    /** Update several rows in one transaction — used by drag-to-reorder. */
+    @Transaction
+    suspend fun updateAll(tasks: List<Task>) {
+        tasks.forEach { update(it) }
+    }
 
     @Delete
     suspend fun delete(task: Task)

@@ -3,6 +3,7 @@ package com.topfive.app.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -11,20 +12,24 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.topfive.app.R
 import com.topfive.app.data.Task
 import com.topfive.app.databinding.ActivityMainBinding
 import com.topfive.app.notification.NotificationHelper
 import com.topfive.app.notification.TopFiveNotificationService
+import java.util.Collections
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
     private lateinit var vm: TaskViewModel
 
-    private lateinit var pendingAdapter: TaskAdapter
-    private lateinit var completedAdapter: TaskAdapter
+    private lateinit var pendingAdapter: PendingTaskAdapter
+    private lateinit var completedAdapter: CompletedTaskAdapter
+    private var touchHelper: ItemTouchHelper? = null
 
     /** Runtime permission for posting notifications (Android 13+). */
     private val notifPermissionLauncher = registerForActivityResult(
@@ -59,24 +64,75 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupPendingList() {
-        pendingAdapter = TaskAdapter(
-            completedSection = false,
-            onToggle = { task -> vm.markCompleted(task.id) },
+        pendingAdapter = PendingTaskAdapter(
+            onComplete = { task -> vm.markCompleted(task.id) },
             onDelete = { task -> vm.deleteTask(task) },
-            onMoveUp = { task -> moveUp(task) },
-            onMoveDown = { task -> moveDown(task) }
+            onStartDrag = { viewHolder -> touchHelper?.startDrag(viewHolder) }
         )
         b.pendingList.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = pendingAdapter
             setHasFixedSize(false)
+            // Drag handle starts a drag; swiping is disabled.
+            val callback = object : ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
+            ) {
+                override fun onMove(
+                    rv: RecyclerView,
+                    vh: RecyclerView.ViewHolder,
+                    target: RecyclerView.ViewHolder
+                ): Boolean {
+                    // adapterPosition (not bindingAdapterPosition) — works on every RecyclerView
+                    // version on the classpath. The deprecation is a warning, not an error.
+                    val from: Int = vh.adapterPosition
+                    val to: Int = target.adapterPosition
+                    if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false
+                    // Reorder the live list so the user sees the row move as they drag.
+                    val list = pendingAdapter.currentList.toMutableList()
+                    if (from < to) {
+                        for (i in from until to) Collections.swap(list, i, i + 1)
+                    } else {
+                        for (i in from downTo to + 1) Collections.swap(list, i, i - 1)
+                    }
+                    pendingAdapter.submitList(list)
+                    return true
+                }
+
+                override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                    // Swiping disabled (swipeDirs = 0); no-op.
+                }
+
+                override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
+                    super.clearView(rv, vh)
+                    // Drag finished — persist the new order to the DB.
+                    vm.reorder(pendingAdapter.currentList)
+                }
+
+                override fun isLongPressDragEnabled(): Boolean = false
+                override fun isItemViewSwipeEnabled(): Boolean = false
+
+                override fun onChildDraw(
+                    c: Canvas,
+                    rv: RecyclerView,
+                    vh: RecyclerView.ViewHolder,
+                    dX: Float,
+                    dY: Float,
+                    actionState: Int,
+                    isCurrentlyActive: Boolean
+                ) {
+                    // Lift the dragged row a little so it's visually distinct.
+                    val v = vh.itemView
+                    v.alpha = if (isCurrentlyActive) 0.85f else 1f
+                    super.onChildDraw(c, rv, vh, dX, dY, actionState, isCurrentlyActive)
+                }
+            }
+            touchHelper = ItemTouchHelper(callback).also { it.attachToRecyclerView(this) }
         }
     }
 
     private fun setupCompletedList() {
-        completedAdapter = TaskAdapter(
-            completedSection = true,
-            onToggle = { task -> vm.markPending(task.id) },
+        completedAdapter = CompletedTaskAdapter(
+            onUndo = { task -> vm.markPending(task.id) },
             onDelete = { task -> vm.deleteTask(task) }
         )
         b.completedList.apply {
@@ -87,7 +143,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        // Pending list shown in the app (full list, not just top 5).
         vm.allPending.observe(this) { tasks ->
             pendingAdapter.submitList(tasks)
             b.emptyPending.visibility = if (tasks.isNullOrEmpty()) View.VISIBLE else View.GONE
@@ -100,9 +155,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupFab() {
         b.fab.setOnClickListener {
-            val maxP = (vm.allPending.value?.maxOfOrNull { it.priority } ?: 0) + 1
-            TaskDialog(existing = null, maxPriority = 999) { title, body, priority ->
-                vm.addTask(title, body, priority)
+            TaskDialog(existing = null) { title, body, _ ->
+                vm.addTask(title, body, (vm.allPending.value?.maxOfOrNull { it.priority } ?: 0) + 1)
             }.show(supportFragmentManager, "add")
         }
     }
@@ -116,24 +170,6 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Completed tasks cleared.", Toast.LENGTH_SHORT).show()
             }
         }
-    }
-
-    /** Move a task one slot up in the priority ranking by swapping priorities with its predecessor. */
-    private fun moveUp(task: Task) {
-        val list = vm.allPending.value ?: return
-        val idx = list.indexOfFirst { it.id == task.id }
-        if (idx <= 0) return
-        val above = list[idx - 1]
-        vm.swapPriorities(task, above)
-    }
-
-    /** Move a task one slot down in the priority ranking by swapping priorities with its successor. */
-    private fun moveDown(task: Task) {
-        val list = vm.allPending.value ?: return
-        val idx = list.indexOfFirst { it.id == task.id }
-        if (idx < 0 || idx >= list.size - 1) return
-        val below = list[idx + 1]
-        vm.swapPriorities(task, below)
     }
 
     private fun ensureNotificationPermissionAndStart() {

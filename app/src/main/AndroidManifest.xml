@@ -41,10 +41,19 @@
                 android:value="Persistent task reminder notification that the user explicitly pins to the status bar." />
         </service>
 
-        <!-- Receives checkbox-tick intents from the notification -->
+        <!--
+            Receives intents fired from the pinned notification:
+             - checkbox tick -> mark task complete + refresh notification
+             - "Add task" RemoteInput reply -> insert a new task + refresh notification
+        -->
         <receiver
             android:name=".notification.NotificationActionReceiver"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.topfive.app.action.TOGGLE_TASK" />
+                <action android:name="com.topfive.app.action.ADD_TASK" />
+            </intent-filter>
+        </receiver>
 
         <!-- Restarts the pinned notification after a reboot -->
         <receiver

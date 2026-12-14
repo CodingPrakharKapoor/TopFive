@@ -21,6 +21,11 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
         repository.add(title, body, priority)
     }
 
+    /** Quick-add from the notification — appends at the end of the pending list. */
+    fun addQuickFromNotification(title: String) = viewModelScope.launch {
+        repository.addAtEnd(title)
+    }
+
     fun updateTask(task: Task) = viewModelScope.launch {
         repository.update(task)
     }
@@ -45,8 +50,11 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
         repository.clearCompleted()
     }
 
-    /** Swap priorities of two adjacent tasks (drag-up / drag-down re-ranking). */
-    fun swapPriorities(a: Task, b: Task) = viewModelScope.launch {
-        repository.swapPriorities(a, b)
+    /**
+     * Persist a new visual order for the pending list. [orderedTasks] is the full pending list
+     * in the order the user just dropped it into. We rewrite priorities 1..N.
+     */
+    fun reorder(orderedTasks: List<Task>) = viewModelScope.launch {
+        repository.reorder(orderedTasks)
     }
 }

@@ -10,10 +10,11 @@ import androidx.room.PrimaryKey
  * @param id        auto-generated row id
  * @param title     the heading shown in the app and in the pinned notification
  * @param body      optional longer description shown only inside the app
- * @param priority  lower number = higher priority (1 = most urgent). Used to rank tasks.
+ * @param priority  lower number = higher priority (1 = most urgent). The top 5 by priority
+ *                  are pinned in the notification. Reordering rewrites these 1..N.
  * @param completed true once the user ticks the checkbox (in the app OR in the notification)
  * @param completedAt epoch-millis of when the checkbox was ticked; null while still pending.
- *                    Kept so the user can undo an accidental tap.
+ *                    Kept so the user can undo an accidental tap and see when they finished it.
  * @param createdAt epoch-millis when the task was added
  */
 @Entity(

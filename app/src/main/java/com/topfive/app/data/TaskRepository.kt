@@ -14,8 +14,18 @@ class TaskRepository(private val dao: TaskDao) {
 
     suspend fun topFivePendingSnapshot(): List<Task> = dao.topFivePendingSnapshot()
 
+    /** Add a task with an explicit priority. */
     suspend fun add(title: String, body: String, priority: Int): Long =
         dao.insert(Task(title = title.trim(), body = body.trim(), priority = priority))
+
+    /**
+     * Add a task at the bottom of the pending list (priority = next available).
+     * Used by the notification "Add Task" quick-add where the user only types a title.
+     */
+    suspend fun addAtEnd(title: String): Long {
+        val priority = dao.nextPriority()
+        return dao.insert(Task(title = title.trim(), priority = priority))
+    }
 
     suspend fun update(task: Task) = dao.update(task)
 
@@ -31,12 +41,13 @@ class TaskRepository(private val dao: TaskDao) {
     suspend fun clearCompleted(): Int = dao.deleteAllCompleted()
 
     /**
-     * Swap the priority of two tasks. Used by the drag-to-reorder UI so the user can
-     * re-rank their tasks; the top 5 by priority land in the notification.
+     * Rewrite priorities 1..N to match the given visual order.
+     * Used by the drag-to-reorder UI; only tasks whose priority actually changed are written.
      */
-    suspend fun swapPriorities(a: Task, b: Task) {
-        if (a.id == b.id) return
-        dao.update(a.copy(priority = b.priority))
-        dao.update(b.copy(priority = a.priority))
+    suspend fun reorder(orderedTasks: List<Task>) {
+        val changed = orderedTasks.mapIndexedNotNull { index, task ->
+            if (task.priority == index + 1) null else task.copy(priority = index + 1)
+        }
+        if (changed.isNotEmpty()) dao.updateAll(changed)
     }
 }

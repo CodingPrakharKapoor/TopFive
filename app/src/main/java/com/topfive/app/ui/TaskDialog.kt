@@ -8,14 +8,12 @@ import com.topfive.app.data.Task
 import com.topfive.app.databinding.DialogTaskBinding
 
 /**
- * Dialog used both to add a new task and to edit an existing one.
- *
- * Title is required; body is optional; priority is an integer (1 = highest).
- * When [existing] is non-null the dialog is in edit mode and shows the task's current values.
+ * Dialog used to add a new task or edit an existing one. Title required, body optional.
+ * Priority is now auto-assigned by the caller (the next free slot), so the user only types
+ * a title and an optional body — faster to add.
  */
 class TaskDialog(
     private val existing: Task? = null,
-    private val maxPriority: Int = 99,
     private val onSave: (title: String, body: String, priority: Int) -> Unit
 ) : DialogFragment() {
 
@@ -27,8 +25,9 @@ class TaskDialog(
         existing?.let {
             b.titleInput.setText(it.title)
             b.bodyInput.setText(it.body)
-            b.priorityInput.setText(it.priority.toString())
-        } ?: b.priorityInput.setText("1")
+        }
+        // Hide the priority field — auto-assigned.
+        b.priorityInputLayout.visibility = android.view.View.GONE
 
         return AlertDialog.Builder(requireContext())
             .setTitle(if (existing == null) "Add Task" else "Edit Task")
@@ -36,8 +35,7 @@ class TaskDialog(
             .setPositiveButton("Save") { _, _ ->
                 val title = b.titleInput.text?.toString().orEmpty().trim()
                 val body = b.bodyInput.text?.toString().orEmpty().trim()
-                val priority = b.priorityInput.text?.toString()?.toIntOrNull()
-                    ?.coerceIn(1, maxPriority) ?: 1
+                val priority = existing?.priority ?: 1
                 if (title.isNotEmpty()) onSave(title, body, priority)
             }
             .setNegativeButton("Cancel", null)

@@ -24,7 +24,8 @@ abstract class TopFiveDatabase : RoomDatabase() {
                     TopFiveDatabase::class.java,
                     "topfive.db"
                 )
-                    .fallbackToDestructiveMigration()
+                    // NOTE: no fallbackToDestructiveMigration — the user's task history must
+                    // survive future schema changes. Add explicit Migration objects instead.
                     .build()
                     .also { INSTANCE = it }
             }
